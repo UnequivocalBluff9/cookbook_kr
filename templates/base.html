@@ -21,7 +21,10 @@
       <a href="{% url 'recipes:favorites' %}">Избранное</a>
       <a href="{% url 'recipes:create' %}">Добавить рецепт</a>
       <span>Пользователь: <strong>{{ user.username }}</strong></span>
-      <a href="{% url 'logout' %}">Выйти</a>
+      <form method="post" action="{% url 'logout' %}" style="display:inline; margin:0;">
+        {% csrf_token %}
+        <button type="submit" style="border:0; background:none; padding:0; font:inherit; color:#00e; text-decoration:underline; cursor:pointer;">Выйти</button>
+      </form>
     {% else %}
       <a href="{% url 'login' %}">Войти</a>
       <a href="{% url 'recipes:register' %}">Регистрация</a>

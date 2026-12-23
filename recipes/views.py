@@ -119,6 +119,8 @@ def recipe_detail(request, pk):
 
 @login_required
 def toggle_favorite(request, pk):
+    if request.method != "POST":
+        return HttpResponseNotAllowed(["POST"])
     recipe = get_object_or_404(Recipe, pk=pk)
     if request.user in recipe.favorites.all():
         recipe.favorites.remove(request.user)

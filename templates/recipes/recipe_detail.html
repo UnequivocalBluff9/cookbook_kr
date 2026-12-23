@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}{{ recipe.title }}{% endblock %}
+
+{% block content %}
+  <h1>{{ recipe.title }}</h1>
+  <p>
+    <strong>Категория:</strong> {{ recipe.category|default:"Без категории" }} |
+    <strong>Автор:</strong> {{ recipe.author.username }} |
+    <strong>Время:</strong> {{ recipe.cooking_time }} мин |
+    <strong>Средняя оценка:</strong>
+    {% if recipe.avg_rating %}{{ recipe.avg_rating|floatformat:1 }}/5{% else %}нет оценок{% endif %}
+  </p>
+  <p>
+    <strong>Вкусно:</strong> {{ recipe.tasty_count }} |
+    <strong>Не вкусно:</strong> {{ recipe.not_tasty_count }}
+  </p>
+
+  {% if recipe.image %}
+    <img src="{{ recipe.image.url }}" alt="{{ recipe.title }}" style="max-width: 420px; border-radius: 6px;">
+  {% endif %}
+
+  {% if user.is_authenticated %}
+    <form method="post" action="{% url 'recipes:toggle_favorite' recipe.pk %}" style="margin: 12px 0;">
+      {% csrf_token %}
+      <button type="submit">
+        {% if is_favorite %}Убрать из избранного{% else %}Добавить в избранное{% endif %}
+      </button>
+    </form>
+    <form method="post" action="{% url 'recipes:vote_taste' recipe.pk %}" style="margin: 12px 0;">
+      {% csrf_token %}
+      {{ taste_form.as_p }}
+      <button type="submit">Сохранить оценку вкуса</button>
+      {% if current_vote %}<span>Ваш текущий голос сохранён; его можно изменить.</span>{% endif %}
+    </form>
+  {% else %}
+    <p><a href="{% url 'login' %}">Войдите</a>, чтобы оценить вкус блюда.</p>
+  {% endif %}
+
+  {% if recipe.short_description %}
+    <p>{{ recipe.short_description }}</p>
+  {% endif %}
+
+  <h3>Ингредиенты</h3>
+  <ul>
+    {% for ing in recipe.ingredients.all %}
+      <li>{{ ing.name }}</li>
+    {% empty %}
+      <li>Ингредиенты не указаны</li>
+    {% endfor %}
+  </ul>
+
+  <h3>Способ приготовления</h3>
+  <p>{{ recipe.instructions|linebreaksbr }}</p>
+
+  {% if user.is_authenticated and user == recipe.author or user.is_staff or user.is_superuser %}
+    <p>
+      <a href="{% url 'recipes:update' recipe.pk %}">Редактировать</a> |
+      <a href="{% url 'recipes:delete' recipe.pk %}">Удалить</a>
+    </p>
+  {% endif %}
+
+  <hr>
+  <h3>Комментарии и оценки</h3>
+  {% if user.is_authenticated %}
+    <form method="post" style="margin-bottom: 16px;">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit">Отправить отзыв</button>
+    </form>
+  {% else %}
+    <p><a href="{% url 'login' %}">Войдите</a>, чтобы оставить комментарий и оценку.</p>
+  {% endif %}
+
+  {% for comment in comments %}
+    <div class="comment">
+      <p><strong>{{ comment.author.username }}</strong> — оценка: <strong>{{ comment.rating }}/5</strong> ({{ comment.created_at|date:"d.m.Y H:i" }})</p>
+      <p>{{ comment.text|linebreaksbr }}</p>
+      {% if user.is_authenticated and user == comment.author or user.is_staff or user.is_superuser %}
+        <form method="post" action="{% url 'recipes:comment_delete' comment.pk %}" style="display: inline;">
+          {% csrf_token %}
+          <button type="submit">Удалить комментарий</button>
+        </form>
+      {% endif %}
+    </div>
+  {% empty %}
+    <p>Комментариев пока нет.</p>
+  {% endfor %}
+
+  <p><a href="{% url 'recipes:list' %}">← Назад к каталогу</a></p>
+{% endblock %}

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>{% block title %}Кулинарная книга{% endblock %}</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 960px; margin: 20px auto; padding: 0 16px; }
+    nav { display: flex; gap: 14px; align-items: center; padding-bottom: 12px; border-bottom: 1px solid #ccc; margin-bottom: 20px; flex-wrap: wrap; }
+    .msg { padding: 8px 12px; background: #eef6ee; border: 1px solid #8bc38b; margin-bottom: 12px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .card { border: 1px solid #ddd; padding: 12px; border-radius: 6px; }
+    .card img { width: 100%; height: 160px; object-fit: cover; border-radius: 4px; }
+    .pager { margin-top: 20px; display: flex; gap: 10px; align-items: center; }
+    .comment { border: 1px solid #e0e0e0; padding: 10px; border-radius: 6px; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="{% url 'recipes:list' %}">Каталог рецептов</a>
+    {% if user.is_authenticated %}
+      <a href="{% url 'recipes:favorites' %}">Избранное</a>
+      <a href="{% url 'recipes:create' %}">Добавить рецепт</a>
+      <span>Пользователь: <strong>{{ user.username }}</strong></span>
+      <a href="{% url 'logout' %}">Выйти</a>
+    {% else %}
+      <a href="{% url 'login' %}">Войти</a>
+      <a href="{% url 'recipes:register' %}">Регистрация</a>
+    {% endif %}
+    {% if user.is_staff %}
+      <a href="/admin/">Админка</a>
+    {% endif %}
+  </nav>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="msg">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+
+  {% block content %}{% endblock %}
+</body>
+</html>

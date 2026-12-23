@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Избранные рецепты{% endblock %}
+
+{% block content %}
+  <h1>Избранные рецепты</h1>
+
+  <div class="grid">
+    {% for recipe in recipes %}
+      <div class="card">
+        {% if recipe.image %}
+          <img src="{{ recipe.image.url }}" alt="{{ recipe.title }}">
+        {% endif %}
+        <h3><a href="{% url 'recipes:detail' recipe.pk %}">{{ recipe.title }}</a></h3>
+        <p><strong>Категория:</strong> {{ recipe.category|default:"Без категории" }}</p>
+        <p><strong>Время:</strong> {{ recipe.cooking_time }} мин</p>
+        <p>
+          <strong>Рейтинг:</strong>
+          {% if recipe.avg_rating %}{{ recipe.avg_rating|floatformat:1 }}/5{% else %}нет оценок{% endif %}
+        </p>
+        <p><strong>Вкусно / не вкусно:</strong> {{ recipe.tasty_count }} / {{ recipe.not_tasty_count }}</p>
+      </div>
+    {% empty %}
+      <p>У вас пока нет избранных рецептов.</p>
+    {% endfor %}
+  </div>
+{% endblock %}

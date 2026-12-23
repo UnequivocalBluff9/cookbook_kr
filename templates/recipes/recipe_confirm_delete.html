@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}Удаление рецепта{% endblock %}
+
+{% block content %}
+  <h1>Удалить рецепт «{{ recipe.title }}»?</h1>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit">Да, удалить</button>
+    <a href="{% url 'recipes:detail' recipe.pk %}">Отмена</a>
+  </form>
+{% endblock %}

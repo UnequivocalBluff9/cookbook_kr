@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Каталог рецептов{% endblock %}
+
+{% block content %}
+  <h1>Кулинарная книга</h1>
+
+  <form method="get" style="margin-bottom: 16px; display: flex; gap: 8px; flex-wrap: wrap;">
+    <input type="text" name="q" value="{{ query }}" placeholder="Поиск по названию или ингредиенту...">
+    <select name="category">
+      <option value="">Все категории</option>
+      {% for cat in categories %}
+        <option value="{{ cat.slug }}" {% if selected_category == cat.slug %}selected{% endif %}>
+          {{ cat.name }} ({{ cat.recipes_count }})
+        </option>
+      {% endfor %}
+    </select>
+    <input type="number" name="max_time" value="{{ max_time }}" min="1" max="1440" placeholder="Макс. время (мин)" style="width: 150px;">
+    <select name="sort">
+      <option value="new" {% if sort == "new" %}selected{% endif %}>Сначала новые</option>
+      <option value="old" {% if sort == "old" %}selected{% endif %}>Сначала старые</option>
+      <option value="fast" {% if sort == "fast" %}selected{% endif %}>Быстрые по времени</option>
+      <option value="rating" {% if sort == "rating" %}selected{% endif %}>По рейтингу</option>
+    </select>
+    <button type="submit">Применить</button>
+    <a href="{% url 'recipes:list' %}">Сбросить</a>
+  </form>
+
+  <div class="grid">
+    {% for recipe in page_obj %}
+      <div class="card">
+        {% if recipe.image %}
+          <img src="{{ recipe.image.url }}" alt="{{ recipe.title }}">
+        {% endif %}
+        <h3><a href="{% url 'recipes:detail' recipe.pk %}">{{ recipe.title }}</a></h3>
+        <p><strong>Категория:</strong> {{ recipe.category|default:"Без категории" }}</p>
+        <p><strong>Время:</strong> {{ recipe.cooking_time }} мин</p>
+        <p>
+          <strong>Рейтинг:</strong>
+          {% if recipe.avg_rating %}{{ recipe.avg_rating|floatformat:1 }}/5{% else %}нет оценок{% endif %}
+          ({{ recipe.comments_count }})
+        </p>
+        <p><strong>Вкусно / не вкусно:</strong> {{ recipe.tasty_count }} / {{ recipe.not_tasty_count }}</p>
+        <p>{{ recipe.short_description|truncatewords:20 }}</p>
+      </div>
+    {% empty %}
+      <p>Рецепты не найдены.</p>
+    {% endfor %}
+  </div>
+
+  <div class="pager">
+    {% if page_obj.has_previous %}
+      <a href="?page={{ page_obj.previous_page_number }}&q={{ query }}&category={{ selected_category }}&max_time={{ max_time }}&sort={{ sort }}">Назад</a>
+    {% endif %}
+    <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}&q={{ query }}&category={{ selected_category }}&max_time={{ max_time }}&sort={{ sort }}">Вперёд</a>
+    {% endif %}
+  </div>
+{% endblock %}
